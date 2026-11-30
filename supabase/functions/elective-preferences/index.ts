@@ -39,6 +39,19 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return reply({ submissions: data });
       }
+      if (action === "admin_permanent_delete") {
+        if (!body.id) return reply({ error: "Missing submission ID" }, 400);
+        const { data, error } = await db
+          .from("elective_preferences")
+          .delete()
+          .eq("id", body.id)
+          .not("deleted_at", "is", null)
+          .select("id")
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) return reply({ error: "Deleted submission not found." }, 404);
+        return reply({ ok: true });
+      }
       if (action === "admin_restore") {
         const { error } = await db.from("elective_preferences").update({ deleted_at: null, deleted_by: null, updated_at: new Date().toISOString() }).eq("id", body.id).not("deleted_at", "is", null);
         if (error) throw error;
