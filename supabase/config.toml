@@ -1,0 +1,2 @@
+[functions.elective-preferences]
+verify_jwt = false
