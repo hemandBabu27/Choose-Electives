@@ -1,5 +1,5 @@
 Course code,Elective,Semester,Basket,Topic-overlap estimate (%),Mapped E&R core courses
-23ERE644,Introduction to Data science,6,Professional Elective I,76,24ERJ502 DBMS; 24ERT503 AI; 24ESP204 Programming
-23ERE664,Renewable and distributed energy systems,6,Professional Elective I,82,24ERP702 Energy Systems; 24ERP403 Electrical Technology
-23ERE625,Robotics and automation,6,Professional Elective II,84,24ERP602 Embedded Systems; 24ERT501 Control Systems
-23ERE655,Electrical power quality and reliability,6,Professional Elective II,86,24EST332 Network Theory; 24ERP403 Electrical Technology
+24ERE644,Introduction to Data science,6,Professional Elective I,76,24ERJ502 DBMS; 24ERT503 AI; 24ESP204 Programming
+24ERE664,Renewable and distributed energy systems,6,Professional Elective I,82,24ERP702 Energy Systems; 24ERP403 Electrical Technology
+24ERE625,Robotics and automation,6,Professional Elective II,84,24ERP602 Embedded Systems; 24ERT501 Control Systems
+24ERE655,Electrical power quality and reliability,6,Professional Elective II,86,24EST332 Network Theory; 24ERP403 Electrical Technology
