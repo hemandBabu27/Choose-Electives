@@ -74,6 +74,8 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return reply({ total: data.length, pe1: data.reduce((a,r) => { const k=String(r.pe1_preferences?.[0]||"Unranked"); a[k]=(a[k]||0)+1; return a; }, {} as Record<string,number>), pe2: data.reduce((a,r) => { const k=String(r.pe2_preferences?.[0]||"Unranked"); a[k]=(a[k]||0)+1; return a; }, {} as Record<string,number>) });
       }
+      // Never let an admin request fall through into student roll-number validation.
+      return reply({ error: "Unsupported admin action: " + action }, 400);
     }
     const roll = normRoll(body.roll_number);
     if (!/^[A-Z0-9-]{3,30}$/.test(roll)) return reply({ error: "Enter a valid roll number." }, 400);
