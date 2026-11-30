@@ -18,7 +18,7 @@ async function pinDigest(pin: string, salt: string) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 310000, hash: "SHA-256" }, key, 256);
   return Array.from(new Uint8Array(bits)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
-const validPrefs = (v: unknown) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every(x => typeof x === "string" && ["23ERE644","23ERE664","23ERE625","23ERE655"].includes(x)) && new Set(v).size === v.length;
+const validPrefs = (v: unknown) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every(x => typeof x === "string" && ["24ERE644","24ERE664","24ERE625","24ERE655"].includes(x)) && new Set(v).size === v.length;
 const normRoll = (s: unknown) => String(s ?? "").trim().toUpperCase();
 const isAdmin = async (req: Request) => {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
