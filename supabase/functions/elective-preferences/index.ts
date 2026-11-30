@@ -18,7 +18,7 @@ async function pinDigest(pin: string, salt: string) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 310000, hash: "SHA-256" }, key, 256);
   return Array.from(new Uint8Array(bits)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
-const validPrefs = (v: unknown) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every(x => typeof x === "string" && ["24ERE644","24ERE664","24ERE625","24ERE655"].includes(x)) && new Set(v).size === v.length;
+const validPrefs = (v: unknown) => Array.isArray(v) && v.length === 1 && v.every(x => typeof x === "string" && ["24ERE644","24ERE664","24ERE625","24ERE655"].includes(x)) && new Set(v).size === v.length;
 const normRoll = (s: unknown) => String(s ?? "").trim().toUpperCase();
 const isAdmin = async (req: Request) => {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     if (action === "submit") {
       const { data: existing } = await db.from("elective_preferences").select("id").eq("roll_number", roll).maybeSingle();
       if (existing) return reply({ error: "A submission already exists for this roll number. Use Retrieve / Edit." }, 409);
-      if (typeof body.student_name !== "string" || body.student_name.trim().length < 2 || !validPrefs(body.pe1_preferences) || !validPrefs(body.pe2_preferences)) return reply({ error: "Complete the name and rank at least one valid course in each preference list." }, 400);
+      if (typeof body.student_name !== "string" || body.student_name.trim().length < 2 || !validPrefs(body.pe1_preferences) || !validPrefs(body.pe2_preferences)) return reply({ error: "Enter a name and select exactly one valid course in each elective basket." }, 400);
       const salt = crypto.randomUUID() + crypto.randomUUID();
       const hash = await pinDigest(pin, salt);
       const { error } = await db.from("elective_preferences").insert({ roll_number: roll, student_name: body.student_name.trim(), pe1_preferences: body.pe1_preferences, pe2_preferences: body.pe2_preferences, pin_salt: salt, pin_hash: hash });
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
         if (error) throw error;
         return reply({ submission: data });
       }
-      if (typeof body.student_name !== "string" || body.student_name.trim().length < 2 || !validPrefs(body.pe1_preferences) || !validPrefs(body.pe2_preferences)) return reply({ error: "Invalid preference details" }, 400);
+      if (typeof body.student_name !== "string" || body.student_name.trim().length < 2 || !validPrefs(body.pe1_preferences) || !validPrefs(body.pe2_preferences)) return reply({ error: "Enter exactly one valid course for PE-I and PE-II." }, 400);
       const { error } = await db.from("elective_preferences").update({ student_name: body.student_name.trim(), pe1_preferences: body.pe1_preferences, pe2_preferences: body.pe2_preferences, updated_at: new Date().toISOString() }).eq("roll_number", roll);
       if (error) throw error;
       return reply({ ok: true });
