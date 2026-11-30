@@ -52,9 +52,19 @@ Deno.serve(async (req) => {
     if (action.startsWith("admin_") || action === "admin_stats") {
       if (!(await isAdmin(req))) return reply({ error: "Administrator access required" }, 403);
       if (action === "admin_list") {
-        const { data, error } = await db.from("elective_preferences").select("id,roll_number,student_name,pe1_preferences,pe2_preferences,created_at,updated_at").order("created_at", { ascending: false });
+        const { data, error } = await db.from("elective_preferences").select("id,roll_number,student_name,pe1_preferences,pe2_preferences,created_at,updated_at,deleted_at").is("deleted_at", null).order("created_at", { ascending: false });
         if (error) throw error;
         return reply({ submissions: data });
+      }
+      if (action === "admin_deleted") {
+        const { data, error } = await db.from("elective_preferences").select("id,roll_number,student_name,pe1_preferences,pe2_preferences,created_at,updated_at,deleted_at").not("deleted_at", "is", null).order("deleted_at", { ascending: false });
+        if (error) throw error;
+        return reply({ submissions: data });
+      }
+      if (action === "admin_restore") {
+        const { error } = await db.from("elective_preferences").update({ deleted_at: null, deleted_by: null, updated_at: new Date().toISOString() }).eq("id", body.id).not("deleted_at", "is", null);
+        if (error) throw error;
+        return reply({ ok: true });
       }
       if (action === "admin_update") {
         const { id, student_name, roll_number, pe1_preferences, pe2_preferences } = body;
@@ -64,12 +74,12 @@ Deno.serve(async (req) => {
         return reply({ ok: true });
       }
       if (action === "admin_delete") {
-        const { error } = await db.from("elective_preferences").delete().eq("id", body.id);
+        const { error } = await db.from("elective_preferences").update({ deleted_at: new Date().toISOString(), deleted_by: "admin@gmail.com" }).eq("id", body.id).is("deleted_at", null);
         if (error) throw error;
         return reply({ ok: true });
       }
       if (action === "admin_stats") {
-        const { data, error } = await db.from("elective_preferences").select("pe1_preferences,pe2_preferences,created_at");
+        const { data, error } = await db.from("elective_preferences").select("pe1_preferences,pe2_preferences,created_at").is("deleted_at", null);
         if (error) throw error;
         return reply({ total: data.length, pe1: data.reduce((a,r) => { const k=String(r.pe1_preferences?.[0]||"Unranked"); a[k]=(a[k]||0)+1; return a; }, {} as Record<string,number>), pe2: data.reduce((a,r) => { const k=String(r.pe2_preferences?.[0]||"Unranked"); a[k]=(a[k]||0)+1; return a; }, {} as Record<string,number>) });
       }
