@@ -74,7 +74,7 @@ function renderRows(){
     const tr=document.createElement("tr");
     const td=v=>{const e=document.createElement("td");e.textContent=v;tr.append(e)};
     const listCell=items=>{const e=document.createElement("td"),ol=document.createElement("ol");ol.className="ranked-list";(items||[]).forEach(code=>{const li=document.createElement("li");li.textContent=label(code);ol.append(li)});e.append(ol);tr.append(e)};
-    td(r.student_name);td(r.roll_number);listCell(r.pe1_preferences);listCell(r.pe2_preferences);td(new Date(r.created_at).toLocaleString());
+    td(r.student_name);td(r.roll_number);listCell(r.pe1_preferences);listCell(r.pe2_preferences);td(new Date(r.created_at).toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit",year:"numeric"}));
     const a=document.createElement("td"),del=document.createElement("button");del.className="danger";del.textContent="Delete";
     del.onclick=async()=>{if(!confirm("Delete this preference submission permanently?"))return;try{await payload("admin_delete",{id:r.id},await token());await loadAdmin()}catch(e){status("adminStatus",e.message,true)}};
     const edit=document.createElement("button");edit.className="light";edit.textContent="Edit";edit.style.marginRight="5px";
